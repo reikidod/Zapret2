@@ -64,44 +64,89 @@ internal static class ServiceInstaller
         if (arguments.Count > 512 || arguments.Any(a => a is null || a.Length > 8192))
             throw new InvalidDataException("Аргументы профиля превышают допустимый размер.");
 
-        StopAndDeleteExistingService();
+        var serviceExists = RunScAllowFailure("query", Name).ExitCode == 0;
+        if (serviceExists) StopService();
+
         Directory.CreateDirectory(Root);
         ApplyProtectedAcl(Root);
-        if (Directory.Exists(Components)) Directory.Delete(Components, recursive: true);
-        CopyDirectory(sourceRoot, Components);
-
-        var installedEngine = Path.GetFullPath(Path.Combine(Components, relativeEngine));
-        var componentPrefix = Path.GetFullPath(Components).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        if (!installedEngine.StartsWith(componentPrefix, StringComparison.OrdinalIgnoreCase) || !File.Exists(installedEngine))
-            throw new InvalidDataException("После копирования не найден исполняемый файл движка.");
-
+        var staging = Path.Combine(Root, "components.new");
+        var backup = Path.Combine(Root, "components.previous");
+        var configBackup = ConfigPath + ".bak";
         var installedHost = Path.Combine(Root, "Zapret2ServiceHost.exe");
-        var currentHost = Environment.ProcessPath ?? throw new InvalidOperationException("Не удалось определить путь Service Host.");
-        if (!Path.GetFullPath(currentHost).Equals(Path.GetFullPath(installedHost), StringComparison.OrdinalIgnoreCase))
-            File.Copy(currentHost, installedHost, overwrite: true);
+        var hostBackup = installedHost + ".bak";
+        var configExisted = File.Exists(ConfigPath);
+        var hostExisted = File.Exists(installedHost);
 
-        var rewrittenArguments = arguments.Select(a => a.Replace(sourceRoot, Components, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (rewrittenArguments.Any(a => a.Contains(sourceRoot, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidDataException("В аргументах остались ссылки на исходную папку bundle.");
-
-        var config = new ServiceConfiguration
+        try
         {
-            ExecutablePath = installedEngine,
-            Arguments = rewrittenArguments,
-            ProfileName = profileName,
-            Engine = engineName,
-            UpdatedAt = DateTimeOffset.UtcNow
-        };
-        var temp = ConfigPath + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(config, JsonOptions), new UTF8Encoding(false));
-        File.Move(temp, ConfigPath, overwrite: true);
-        ApplyProtectedAcl(Root);
+            if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+            CopyDirectory(sourceRoot, staging);
+            var stagedEngine = Path.GetFullPath(Path.Combine(staging, relativeEngine));
+            var stagingPrefix = Path.GetFullPath(staging).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (!stagedEngine.StartsWith(stagingPrefix, StringComparison.OrdinalIgnoreCase) || !File.Exists(stagedEngine))
+                throw new InvalidDataException("После копирования не найден исполняемый файл движка.");
 
-        RunSc("create", Name, "binPath=", "\"" + installedHost + "\"", "start=", "auto",
-            "obj=", "LocalSystem", "DisplayName=", DisplayName);
-        RunSc("description", Name, "Запускает выбранный профиль Zapret2 при старте Windows.");
-        RunSc("start", Name);
-        WaitForServiceState("RUNNING", TimeSpan.FromSeconds(20));
+            if (Directory.Exists(backup)) Directory.Delete(backup, recursive: true);
+            if (Directory.Exists(Components)) Directory.Move(Components, backup);
+            Directory.Move(staging, Components);
+
+            if (configExisted) File.Copy(ConfigPath, configBackup, overwrite: true);
+            var rewrittenArguments = arguments.Select(a => a.Replace(sourceRoot, Components, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (rewrittenArguments.Any(a => a.Contains(sourceRoot, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidDataException("В аргументах остались ссылки на исходную папку bundle.");
+
+            var config = new ServiceConfiguration
+            {
+                ExecutablePath = Path.GetFullPath(Path.Combine(Components, relativeEngine)),
+                Arguments = rewrittenArguments,
+                ProfileName = profileName,
+                Engine = engineName,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+            var tempConfig = ConfigPath + ".tmp";
+            File.WriteAllText(tempConfig, JsonSerializer.Serialize(config, JsonOptions), new UTF8Encoding(false));
+            File.Move(tempConfig, ConfigPath, overwrite: true);
+
+            var currentHost = Environment.ProcessPath ?? throw new InvalidOperationException("Не удалось определить путь Service Host.");
+            if (hostExisted) File.Copy(installedHost, hostBackup, overwrite: true);
+            var tempHost = installedHost + ".new";
+            File.Copy(currentHost, tempHost, overwrite: true);
+            File.Move(tempHost, installedHost, overwrite: true);
+            ApplyProtectedAcl(Root);
+
+            if (!serviceExists)
+            {
+                RunSc("create", Name, "binPath=", "\"" + installedHost + "\"", "start=", "auto",
+                    "obj=", "LocalSystem", "DisplayName=", DisplayName);
+                RunSc("description", Name, "Запускает выбранный профиль Zapret2 при старте Windows.");
+            }
+            RunSc("start", Name);
+            WaitForServiceState("RUNNING", TimeSpan.FromSeconds(20));
+
+            if (Directory.Exists(backup)) Directory.Delete(backup, recursive: true);
+            if (File.Exists(configBackup)) File.Delete(configBackup);
+            if (File.Exists(hostBackup)) File.Delete(hostBackup);
+        }
+        catch
+        {
+            try
+            {
+                if (RunScAllowFailure("query", Name).Output.Contains("RUNNING", StringComparison.OrdinalIgnoreCase))
+                    StopService();
+                if (Directory.Exists(Components)) Directory.Delete(Components, recursive: true);
+                if (Directory.Exists(backup)) Directory.Move(backup, Components);
+                if (configExisted && File.Exists(configBackup)) File.Copy(configBackup, ConfigPath, overwrite: true);
+                else if (!configExisted && File.Exists(ConfigPath)) File.Delete(ConfigPath);
+                if (hostExisted && File.Exists(hostBackup)) File.Copy(hostBackup, installedHost, overwrite: true);
+                else if (!hostExisted && File.Exists(installedHost)) File.Delete(installedHost);
+                if (!serviceExists)
+                    RunScAllowFailure("delete", Name);
+                else
+                    RunScAllowFailure("start", Name);
+            }
+            catch { /* Preserve the original installation error; backups remain for manual recovery. */ }
+            throw;
+        }
     }
 
     private static void Uninstall()
@@ -201,7 +246,10 @@ internal static class ServiceInstaller
     {
         Directory.CreateDirectory(destination);
         foreach (var file in Directory.EnumerateFiles(source))
+        {
+            if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0) continue;
             File.Copy(file, Path.Combine(destination, Path.GetFileName(file)), overwrite: true);
+        }
         foreach (var child in Directory.EnumerateDirectories(source))
         {
             if ((File.GetAttributes(child) & FileAttributes.ReparsePoint) != 0) continue;
