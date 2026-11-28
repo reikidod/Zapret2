@@ -51,7 +51,7 @@ Portable GUI EXE + Service Host · Windows x64 · .NET Runtime не требуе
 
 </div>
 
-Постоянная ссылка ведёт на автоматически обновляемую сборку continuous. После успешного CI на main файл заменяется новой версией. Каждая сборка также сохраняется в GitHub Actions как артефакт Zapret2ControlCenter-Windows-x64.
+Постоянная ссылка ведёт на автоматически обновляемую сборку continuous. После успешного CI на main файлы заменяются новой версией. Для обычного portable-запуска достаточно Zapret2ControlCenter.exe. Для управления службой Windows скачайте также Zapret2ServiceHost.exe и положите оба файла рядом. Каждая сборка также сохраняется в GitHub Actions как артефакт Zapret2ControlCenter-Windows-x64.
 
 ## Классические стратегии Flowseal
 
