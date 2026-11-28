@@ -26,7 +26,12 @@ internal sealed class Zapret2WindowsService : ServiceBase
     {
         Directory.CreateDirectory(Root);
         Log("Service start requested.");
-        StartEngine();
+        try { StartEngine(); }
+        catch (Exception ex)
+        {
+            Log("Service start failed: " + ex);
+            throw;
+        }
     }
 
     protected override void OnStop()
