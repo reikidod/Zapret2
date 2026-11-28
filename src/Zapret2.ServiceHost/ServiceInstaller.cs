@@ -264,6 +264,7 @@ internal static class ServiceInstaller
 
     private sealed class ServiceConfiguration
     {
+        public ServiceConfiguration() { }
         public string ExecutablePath { get; set; } = "";
         public List<string> Arguments { get; set; } = [];
         public string ProfileName { get; set; } = "";
