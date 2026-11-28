@@ -198,5 +198,6 @@ jobs:
         with:
           files: |
             publish/win-x64/Zapret2ControlCenter.exe
+            publish/win-x64/Zapret2ServiceHost.exe
             publish/win-x64/README.txt
             publish/win-x64/SHA256SUMS.txt
