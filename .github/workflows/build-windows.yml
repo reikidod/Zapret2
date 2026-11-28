@@ -112,6 +112,9 @@ jobs:
       - name: Verify executable and prepare distribution files
         shell: pwsh
         run: |
+          $serviceHost = "publish/service-host/Zapret2ServiceHost.exe"
+          if (!(Test-Path $serviceHost)) { throw "Service host executable is missing." }
+          Copy-Item $serviceHost "publish/win-x64/Zapret2ServiceHost.exe" -Force
           $exe = "publish/win-x64/Zapret2ControlCenter.exe"
           if (!(Test-Path $exe)) { throw "Portable executable was not produced: $exe" }
           $size = (Get-Item $exe).Length
