@@ -31,6 +31,12 @@ internal static class ServiceInstaller
                 RunSc("start", Name);
             else if (args[0].Equals("--stop", StringComparison.OrdinalIgnoreCase))
                 StopService();
+            else if (args[0].Equals("--restart", StringComparison.OrdinalIgnoreCase))
+            {
+                StopService();
+                RunSc("start", Name);
+                WaitForServiceState("RUNNING", TimeSpan.FromSeconds(20));
+            }
             else
                 throw new ArgumentException("Неизвестная команда Service Host: " + args[0]);
             Console.WriteLine("OK");
@@ -177,11 +183,20 @@ internal static class ServiceInstaller
 
     private static void StopService()
     {
-        var query = RunScAllowFailure("query", Name);
-        if (query.ExitCode != 0) return;
-        if (!query.Output.Contains("RUNNING", StringComparison.OrdinalIgnoreCase)) return;
-        RunSc("stop", Name);
         var until = DateTime.UtcNow.AddSeconds(20);
+        while (DateTime.UtcNow < until)
+        {
+            var state = RunScAllowFailure("query", Name);
+            if (state.ExitCode != 0 || state.Output.Contains("STOPPED", StringComparison.OrdinalIgnoreCase)) return;
+            if (state.Output.Contains("RUNNING", StringComparison.OrdinalIgnoreCase))
+            {
+                RunSc("stop", Name);
+                break;
+            }
+            Thread.Sleep(300);
+        }
+
+        until = DateTime.UtcNow.AddSeconds(20);
         while (DateTime.UtcNow < until)
         {
             var state = RunScAllowFailure("query", Name);
