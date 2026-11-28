@@ -129,7 +129,7 @@ jobs:
           Includes winws.exe, winws2.exe, both blockcheck scripts, WinDivert, Cygwin,
           Lua libraries, Flowseal profiles and baseline lists. No separate bundle download is required.
           User configuration is stored in %APPDATA%\Zapret2GUI and is not inside this EXE.
-For Windows service management, keep Zapret2ServiceHost.exe next to Zapret2ControlCenter.exe.
+          For Windows service management, keep Zapret2ServiceHost.exe next to Zapret2ControlCenter.exe.
           '@ | Set-Content "publish/win-x64/README.txt" -Encoding UTF8
           @("Portable EXE: $size bytes", "Service Host: $((Get-Item $serviceHost).Length) bytes", "EXE SHA-256: $hash", "Service Host SHA-256: $serviceHash") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
