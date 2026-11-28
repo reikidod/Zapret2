@@ -37,12 +37,6 @@ internal static class ServiceInstaller
                 RunSc("start", Name);
                 WaitForServiceState("RUNNING", TimeSpan.FromSeconds(20));
             }
-            else if (args[0].Equals("--restart", StringComparison.OrdinalIgnoreCase))
-            {
-                StopService();
-                RunSc("start", Name);
-                WaitForServiceState("RUNNING", TimeSpan.FromSeconds(20));
-            }
             else
                 throw new ArgumentException("Неизвестная команда Service Host: " + args[0]);
             Console.WriteLine("OK");
@@ -158,9 +152,6 @@ internal static class ServiceInstaller
                 }
                 if (previousComponentsMoved && Directory.Exists(backup))
                     Directory.Move(backup, Components);
-                if (componentsSwapped)
-                {
-                }
                 if (configExisted && File.Exists(configBackup)) File.Copy(configBackup, ConfigPath, overwrite: true);
                 else if (!configExisted && File.Exists(ConfigPath)) File.Delete(ConfigPath);
                 if (hostExisted && File.Exists(hostBackup)) File.Copy(hostBackup, installedHost, overwrite: true);
