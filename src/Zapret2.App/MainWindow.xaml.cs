@@ -1099,25 +1099,37 @@ public partial class MainWindow : Window
 
     private async void Window_Closing(object? sender, CancelEventArgs e)
     {
-        if (_allowClose) return;
+        if (_allowClose)
+            return;
+
+        // Let WPF complete this close operation normally when no engine is running.
+        if (!_runner.IsRunning)
+        {
+            _allowClose = true;
+            return;
+        }
+
+        if (MessageBox.Show("winws2 ещё работает. Остановить его и закрыть приложение?", "Выход",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        // Cancel the current close event before awaiting. Calling Close() from inside
+        // an active Closing event causes WPF's VerifyNotClosing exception.
+        e.Cancel = true;
+        await StopRunnerAsync();
+
         if (_runner.IsRunning)
         {
-            if (MessageBox.Show("winws2 ещё работает. Остановить его и закрыть приложение?", "Выход", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
-            {
-                e.Cancel = true;
-                return;
-            }
-            e.Cancel = true;
-            await StopRunnerAsync();
-            if (_runner.IsRunning)
-            {
-                MessageBox.Show("Не удалось подтвердить остановку winws2. Приложение оставлено открытым, чтобы вы могли повторить попытку.",
-                    "Процесс ещё работает", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
+            MessageBox.Show("Не удалось подтвердить остановку winws2. Приложение оставлено открытым, чтобы вы могли повторить попытку.",
+                "Процесс ещё работает", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
         }
+
         _allowClose = true;
-        Close();
+        Dispatcher.BeginInvoke(new Action(Close), System.Windows.Threading.DispatcherPriority.Background);
     }
 
     private void ClearLog_Click(object sender, RoutedEventArgs e) => LogBox.Clear();
