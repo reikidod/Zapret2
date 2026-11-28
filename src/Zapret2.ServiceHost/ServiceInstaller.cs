@@ -77,6 +77,7 @@ internal static class ServiceInstaller
         var configExisted = File.Exists(ConfigPath);
         var hostExisted = File.Exists(installedHost);
 
+        var componentsSwapped = false;
         try
         {
             if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
@@ -89,6 +90,7 @@ internal static class ServiceInstaller
             if (Directory.Exists(backup)) Directory.Delete(backup, recursive: true);
             if (Directory.Exists(Components)) Directory.Move(Components, backup);
             Directory.Move(staging, Components);
+            componentsSwapped = true;
 
             if (configExisted) File.Copy(ConfigPath, configBackup, overwrite: true);
             var rewrittenArguments = arguments.Select(a => a.Replace(sourceRoot, Components, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -133,8 +135,11 @@ internal static class ServiceInstaller
             {
                 if (RunScAllowFailure("query", Name).Output.Contains("RUNNING", StringComparison.OrdinalIgnoreCase))
                     StopService();
-                if (Directory.Exists(Components)) Directory.Delete(Components, recursive: true);
-                if (Directory.Exists(backup)) Directory.Move(backup, Components);
+                if (componentsSwapped)
+                {
+                    if (Directory.Exists(Components)) Directory.Delete(Components, recursive: true);
+                    if (Directory.Exists(backup)) Directory.Move(backup, Components);
+                }
                 if (configExisted && File.Exists(configBackup)) File.Copy(configBackup, ConfigPath, overwrite: true);
                 else if (!configExisted && File.Exists(ConfigPath)) File.Delete(ConfigPath);
                 if (hostExisted && File.Exists(hostBackup)) File.Copy(hostBackup, installedHost, overwrite: true);
