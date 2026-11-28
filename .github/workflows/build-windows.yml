@@ -120,7 +120,8 @@ jobs:
           $size = (Get-Item $exe).Length
           if ($size -lt 1MB) { throw "Executable is unexpectedly small ($size bytes)." }
           $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  Zapret2ControlCenter.exe" | Set-Content "publish/win-x64/SHA256SUMS.txt" -Encoding ASCII
+          $serviceHash = (Get-FileHash $serviceHost -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Zapret2ControlCenter.exe", "$serviceHash  Zapret2ServiceHost.exe" | Set-Content "publish/win-x64/SHA256SUMS.txt" -Encoding ASCII
           @'
           Zapret2 Control Center — Windows x64 portable build
 
@@ -129,7 +130,7 @@ jobs:
           Lua libraries, Flowseal profiles and baseline lists. No separate bundle download is required.
           User configuration is stored in %APPDATA%\Zapret2GUI and is not inside this EXE.
           '@ | Set-Content "publish/win-x64/README.txt" -Encoding UTF8
-          @("Portable EXE: $size bytes", "SHA-256: $hash") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          @("Portable EXE: $size bytes", "Service Host: $((Get-Item $serviceHost).Length) bytes", "EXE SHA-256: $hash", "Service Host SHA-256: $serviceHash") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Smoke-test portable application startup
         shell: pwsh
@@ -187,6 +188,7 @@ jobs:
           overwrite_files: true
           files: |
             publish/win-x64/Zapret2ControlCenter.exe
+            publish/win-x64/Zapret2ServiceHost.exe
             publish/win-x64/README.txt
             publish/win-x64/SHA256SUMS.txt
 
