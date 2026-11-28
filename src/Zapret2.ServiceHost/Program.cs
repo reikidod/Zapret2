@@ -9,7 +9,7 @@ internal static class Program
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Zapret2 Service Host работает только в Windows.");
 
-        if (args.Length > 0 && args[0].StartsWith("--", StringComparison.Ordinal))
+        if (args.Length > 0 && !args[0].Equals("--console", StringComparison.OrdinalIgnoreCase) && args[0].StartsWith("--", StringComparison.Ordinal))
             return ServiceInstaller.Execute(args);
 
         if (Environment.UserInteractive && args.Contains("--console", StringComparer.OrdinalIgnoreCase))
