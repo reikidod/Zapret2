@@ -153,7 +153,59 @@
                             <TextBlock Text="Ваши профили" FontSize="16" FontWeight="SemiBold" Margin="4,3,0,3"/>
                             <TextBlock Text="Профили для классического Zapret и Zapret2" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="4,3,0,12"/>
                         </StackPanel>
-                        <ListBox x:Name="ProfilesList" SelectionChanged="ProfilesList_SelectionChanged" DisplayMemberPath="Name"/>
+                        <ListBox x:Name="ProfilesList" SelectionChanged="ProfilesList_SelectionChanged"
+                                 Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,0,9"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="TileBorder" Background="#172438" BorderBrush="#293B54"
+                                                        BorderThickness="1" CornerRadius="11" Padding="13">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="TileBorder" Property="Background" Value="#203B59"/>
+                                                        <Setter TargetName="TileBorder" Property="BorderBrush" Value="#4C9BE8"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="TileBorder" Property="BorderBrush" Value="#47749C"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <DockPanel LastChildFill="True">
+                                            <TextBlock Text="{Binding Engine, TargetNullValue=winws2}"
+                                                       Foreground="#75B9F2" FontSize="10" FontWeight="SemiBold"
+                                                       DockPanel.Dock="Right" Margin="8,2,0,0"/>
+                                            <TextBlock Text="{Binding Name}" Foreground="#E8F0FA"
+                                                       FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Note}" Foreground="#91A4BA" FontSize="10.5"
+                                                   TextWrapping="Wrap" MaxHeight="38" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                         <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
                             <WrapPanel>
                                 <Button Content="Новый" Click="NewProfile_Click"/>
