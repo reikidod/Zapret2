@@ -92,6 +92,23 @@ jobs:
           -p:DebugSymbols=false
           --output publish/win-x64
 
+      - name: Publish Windows service host
+        run: >-
+          dotnet publish src/Zapret2.ServiceHost/Zapret2.ServiceHost.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          --output publish/service-host
+
+      - name: Verify service host
+        shell: pwsh
+        run: |
+          $service = "publish/service-host/Zapret2ServiceHost.exe"
+          if (!(Test-Path $service)) { throw "Service host executable was not produced." }
+          "Service host: $((Get-Item $service).Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
       - name: Verify executable and prepare distribution files
         shell: pwsh
         run: |
