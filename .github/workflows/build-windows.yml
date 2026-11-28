@@ -111,6 +111,20 @@ jobs:
           '@ | Set-Content "publish/win-x64/README.txt" -Encoding UTF8
           @("Portable EXE: $size bytes", "SHA-256: $hash") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
+      - name: Smoke-test portable application startup
+        shell: pwsh
+        timeout-minutes: 1
+        run: |
+          $exe = (Resolve-Path "publish/win-x64/Zapret2ControlCenter.exe").Path
+          $process = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 10
+          $process.Refresh()
+          if ($process.HasExited) {
+            throw "Portable application exited during startup (exit code $($process.ExitCode))."
+          }
+          Stop-Process -Id $process.Id -Force
+          "Portable application remained running for 10 seconds." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
       - name: Upload portable artifact
         uses: actions/upload-artifact@v4
         with:
