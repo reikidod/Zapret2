@@ -100,7 +100,7 @@ internal sealed class Zapret2WindowsService : ServiceBase
                 {
                     process.Kill(entireProcessTree: true);
                     if (!process.WaitForExit(10000))
-                        throw new TimeoutException("Движок не завершился за 10 секунд.");
+                        throw new System.TimeoutException("Движок не завершился за 10 секунд.");
                 }
                 Log("Engine stopped.");
             }
