@@ -3,6 +3,8 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Text;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -164,6 +166,7 @@ public partial class MainWindow : Window
 
         if (page == "diagnostics") { RefreshDiagnostics(); RefreshSessions(); }
         if (page == "lists") RefreshListStatus();
+        if (page == "settings") RefreshServiceStatus();
     }
 
     private void Navigate_Click(object sender, RoutedEventArgs e)
@@ -968,6 +971,126 @@ public partial class MainWindow : Window
             RefreshListStatus();
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "Пользовательский список", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private async void ServiceInstall_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_runner.IsRunning)
+            {
+                if (MessageBox.Show("Остановить локальный движок перед передачей профиля службе?", "Служба Windows",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                await StopRunnerAsync();
+                if (_runner.IsRunning) throw new InvalidOperationException("Локальный движок не остановлен.");
+            }
+
+            CommitEditor();
+            RefreshComponents();
+            var engine = SelectedEngine;
+            var executable = engine == "winws" ? _components.Winws : _components.Winws2;
+            if (executable is null) throw new FileNotFoundException("Не найден исполняемый файл выбранного движка.");
+            var preflight = LaunchPreflight.Validate(_current?.Args ?? "", _components, engine);
+            if (preflight.Count > 0)
+                throw new InvalidOperationException("Проверка профиля не пройдена:" + Environment.NewLine +
+                    "• " + string.Join(Environment.NewLine + "• ", preflight));
+
+            var external = WindowsIntegration.GetRunningDpiProcesses();
+            var serviceComponents = Path.GetFullPath(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                "Zapret2GUI", "Service", "components")) + Path.DirectorySeparatorChar;
+            var conflicts = external.Where(p =>
+            {
+                if (string.IsNullOrWhiteSpace(p.ExecutablePath)) return true;
+                try { return !Path.GetFullPath(p.ExecutablePath).StartsWith(serviceComponents, StringComparison.OrdinalIgnoreCase); }
+                catch { return true; }
+            }).ToList();
+            if (conflicts.Count > 0)
+                throw new InvalidOperationException("Обнаружены сторонние DPI-процессы. Остановите их, чтобы служба не конфликтовала с другим фильтром:" +
+                    Environment.NewLine + string.Join(Environment.NewLine, conflicts.Select(p => $"{p.Name} · PID {p.Id}")));
+
+            var sourceRoot = Path.GetFullPath(GetResolvedBundleRoot());
+            var relativeEngine = Path.GetRelativePath(sourceRoot, Path.GetFullPath(executable));
+            if (relativeEngine == "." || relativeEngine.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                Path.IsPathRooted(relativeEngine))
+                throw new InvalidOperationException("Движок должен находиться внутри выбранного корня bundle.");
+
+            var args = ArgumentParser.Render(_current?.Args ?? "", _components);
+            if (DebugCheck.IsChecked == true && !args.Contains("--debug", StringComparer.Ordinal)) args.Insert(0, "--debug");
+            var encodedArgs = Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(args)));
+            await RunServiceHostAsync("--install", sourceRoot, relativeEngine, _current?.Name ?? "Zapret2", encodedArgs);
+            RefreshServiceStatus();
+            AppendLog($"Профиль «{_current?.Name}» сохранён в службу Windows. Движок: {engine}.");
+            MessageBox.Show("Служба установлена и запущена. Она использует отдельную копию bundle в ProgramData и настроена на автоматический запуск Windows.",
+                "Служба Zapret2", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            AppendLog("Не удалось сохранить профиль в службу: " + ex.GetBaseException().Message);
+            MessageBox.Show(ex.GetBaseException().Message, "Служба Windows", MessageBoxButton.OK, MessageBoxImage.Error);
+            RefreshServiceStatus();
+        }
+    }
+
+    private async void ServiceStart_Click(object sender, RoutedEventArgs e)
+    {
+        try { await RunServiceHostAsync("--start"); RefreshServiceStatus(); }
+        catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Запуск службы", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private async void ServiceStop_Click(object sender, RoutedEventArgs e)
+    {
+        try { await RunServiceHostAsync("--stop"); RefreshServiceStatus(); }
+        catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Остановка службы", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private async void ServiceUninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show("Удалить службу Windows и её отдельную копию bundle из ProgramData? Пользовательские профили в AppData не затрагиваются.",
+            "Удаление службы", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        try { await RunServiceHostAsync("--uninstall"); RefreshServiceStatus(); AppendLog("Служба Zapret2 удалена."); }
+        catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Удаление службы", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void RefreshServiceStatus_Click(object sender, RoutedEventArgs e) => RefreshServiceStatus();
+
+    private void RefreshServiceStatus()
+    {
+        if (ServiceStatusText is null) return;
+        try
+        {
+            var sc = Path.Combine(Environment.SystemDirectory, "sc.exe");
+            var start = new ProcessStartInfo(sc) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            start.ArgumentList.Add("query");
+            start.ArgumentList.Add("Zapret2Engine");
+            using var process = Process.Start(start);
+            if (process is null) throw new InvalidOperationException("Не удалось запросить состояние SCM.");
+            var output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit();
+            if (process.ExitCode != 0)
+                ServiceStatusText.Text = "Не установлена";
+            else if (output.Contains("RUNNING", StringComparison.OrdinalIgnoreCase))
+                ServiceStatusText.Text = "Работает · автоматический запуск включён";
+            else if (output.Contains("STOPPED", StringComparison.OrdinalIgnoreCase))
+                ServiceStatusText.Text = "Установлена · остановлена";
+            else
+                ServiceStatusText.Text = "Переходное состояние службы";
+        }
+        catch (Exception ex) { ServiceStatusText.Text = "Не удалось получить статус: " + ex.Message; }
+    }
+
+    private static async Task RunServiceHostAsync(params string[] arguments)
+    {
+        var host = Path.Combine(AppContext.BaseDirectory, "Zapret2ServiceHost.exe");
+        if (!File.Exists(host))
+            throw new FileNotFoundException("Не найден Zapret2ServiceHost.exe рядом с приложением. Пересоберите portable-пакет.", host);
+        var start = new ProcessStartInfo(host) { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
+        foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("Не удалось запустить Service Host.");
+        await process.WaitForExitAsync();
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException("Service Host завершился с кодом " + process.ExitCode +
+                ". Проверьте права администратора и журнал службы в %ProgramData%\\Zapret2GUI\\Service\\service.log.");
     }
 
     private void DebugCheck_Changed(object sender, RoutedEventArgs e)
