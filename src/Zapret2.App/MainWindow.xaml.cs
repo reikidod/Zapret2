@@ -1084,8 +1084,8 @@ public partial class MainWindow : Window
         var host = Path.Combine(AppContext.BaseDirectory, "Zapret2ServiceHost.exe");
         if (!File.Exists(host))
             throw new FileNotFoundException("Не найден Zapret2ServiceHost.exe рядом с приложением. Пересоберите portable-пакет.", host);
-        var start = new ProcessStartInfo(host) { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
-        foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        var start = new ProcessStartInfo(host) { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden,
+            Arguments = string.Join(" ", arguments.Select(QuoteArg)) };
         using var process = Process.Start(start) ?? throw new InvalidOperationException("Не удалось запустить Service Host.");
         await process.WaitForExitAsync();
         if (process.ExitCode != 0)
