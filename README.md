@@ -78,7 +78,7 @@ dotnet test .\\Zapret2.sln --configuration Release
 .\\build-portable.ps1
 ```
 
-Результат: publish\\win-x64\\Zapret2ControlCenter.exe — self-contained single-file приложение для Windows x64.
+Результат: publish\\win-x64\\Zapret2ControlCenter.exe и Zapret2ServiceHost.exe рядом. Для обычного запуска достаточно GUI EXE; для управления службой Windows нужны оба файла.
 
 ## Ограничения и безопасность
 
