@@ -1052,6 +1052,25 @@ public partial class MainWindow : Window
         catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Удаление службы", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
+    private async void ServiceRestart_Click(object sender, RoutedEventArgs e)
+    {
+        try { await RunServiceHostAsync("--restart"); RefreshServiceStatus(); }
+        catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Перезапуск службы", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void OpenServiceLog_Click(object sender, RoutedEventArgs e)
+    {
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "Zapret2GUI", "Service", "service.log");
+        if (!File.Exists(path))
+        {
+            MessageBox.Show("Журнал службы ещё не создан.", "Журнал службы", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        try { Process.Start(new ProcessStartInfo("notepad.exe") { UseShellExecute = false, ArgumentList = { path } }); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Журнал службы", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
     private void RefreshServiceStatus_Click(object sender, RoutedEventArgs e) => RefreshServiceStatus();
 
     private void RefreshServiceStatus()
