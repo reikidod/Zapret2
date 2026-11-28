@@ -37,6 +37,12 @@ internal static class ServiceInstaller
                 RunSc("start", Name);
                 WaitForServiceState("RUNNING", TimeSpan.FromSeconds(20));
             }
+            else if (args[0].Equals("--restart", StringComparison.OrdinalIgnoreCase))
+            {
+                StopService();
+                RunSc("start", Name);
+                WaitForServiceState("RUNNING", TimeSpan.FromSeconds(20));
+            }
             else
                 throw new ArgumentException("Неизвестная команда Service Host: " + args[0]);
             Console.WriteLine("OK");
@@ -84,6 +90,7 @@ internal static class ServiceInstaller
         var hostExisted = File.Exists(installedHost);
 
         var componentsSwapped = false;
+        var previousComponentsMoved = false;
         try
         {
             if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
@@ -94,7 +101,11 @@ internal static class ServiceInstaller
                 throw new InvalidDataException("После копирования не найден исполняемый файл движка.");
 
             if (Directory.Exists(backup)) Directory.Delete(backup, recursive: true);
-            if (Directory.Exists(Components)) Directory.Move(Components, backup);
+            if (Directory.Exists(Components))
+            {
+                Directory.Move(Components, backup);
+                previousComponentsMoved = true;
+            }
             Directory.Move(staging, Components);
             componentsSwapped = true;
 
@@ -144,7 +155,11 @@ internal static class ServiceInstaller
                 if (componentsSwapped)
                 {
                     if (Directory.Exists(Components)) Directory.Delete(Components, recursive: true);
-                    if (Directory.Exists(backup)) Directory.Move(backup, Components);
+                }
+                if (previousComponentsMoved && Directory.Exists(backup))
+                    Directory.Move(backup, Components);
+                if (componentsSwapped)
+                {
                 }
                 if (configExisted && File.Exists(configBackup)) File.Copy(configBackup, ConfigPath, overwrite: true);
                 else if (!configExisted && File.Exists(ConfigPath)) File.Delete(ConfigPath);
