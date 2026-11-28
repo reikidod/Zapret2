@@ -352,6 +352,21 @@
                     </Border>
                     <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,16">
                         <StackPanel>
+                            <TextBlock Text="Служба Windows" FontSize="14" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="ServiceStatusText" Text="Проверка состояния службы…" FontSize="13" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                            <TextBlock Text="Сохраняет выбранный профиль в защищённой папке ProgramData и запускает winws/winws2 от имени LocalSystem при старте Windows. Изменение профиля требует повторного сохранения в службу." TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,10"/>
+                            <WrapPanel>
+                                <Button Content="Сохранить профиль в службу" Style="{StaticResource AccentButtonStyle}" Click="ServiceInstall_Click"/>
+                                <Button Content="Запустить службу" Click="ServiceStart_Click"/>
+                                <Button Content="Остановить службу" Click="ServiceStop_Click"/>
+                                <Button Content="Удалить службу" Click="ServiceUninstall_Click"/>
+                                <Button Content="Обновить статус" Click="RefreshServiceStatus_Click"/>
+                            </WrapPanel>
+                            <TextBlock Text="Требуются права администратора. Установка копирует выбранный bundle в %ProgramData%\Zapret2GUI\Service; текущая portable-папка после этого не нужна для работы службы." TextWrapping="Wrap" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,16">
+                        <StackPanel>
                             <TextBlock Text="Запуск и диагностика" FontSize="14" FontWeight="SemiBold"/>
                             <CheckBox x:Name="DebugCheck" Content="Добавлять --debug при запуске winws2" Checked="DebugCheck_Changed" Unchecked="DebugCheck_Changed"/>
                             <TextBlock Text="Отладочный режим может создавать больше сообщений в журнале. Включайте его только при поиске неисправностей." TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="8,3,0,0"/>
