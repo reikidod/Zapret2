@@ -101,6 +101,7 @@ internal static class ServiceInstaller
             "obj=", "LocalSystem", "DisplayName=", DisplayName);
         RunSc("description", Name, "Запускает выбранный профиль Zapret2 при старте Windows.");
         RunSc("start", Name);
+        WaitForServiceState("RUNNING", TimeSpan.FromSeconds(20));
     }
 
     private static void Uninstall()
@@ -134,10 +135,32 @@ internal static class ServiceInstaller
         while (DateTime.UtcNow < until)
         {
             var state = RunScAllowFailure("query", Name);
-            if (state.ExitCode != 0 || !state.Output.Contains("RUNNING", StringComparison.OrdinalIgnoreCase)) return;
+            if (state.ExitCode != 0 || state.Output.Contains("STOPPED", StringComparison.OrdinalIgnoreCase)) return;
             Thread.Sleep(300);
         }
         throw new TimeoutException("Служба не остановилась за 20 секунд. Файлы не будут заменены.");
+    }
+
+    private static void WaitForServiceState(string expected, TimeSpan timeout)
+    {
+        var until = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < until)
+        {
+            var state = RunScAllowFailure("query", Name);
+            if (state.ExitCode != 0)
+                throw new InvalidOperationException("Служба исчезла из Service Control Manager во время запуска.");
+            if (state.Output.Contains(expected, StringComparison.OrdinalIgnoreCase)) return;
+            if (expected.Equals("RUNNING", StringComparison.OrdinalIgnoreCase) &&
+                state.Output.Contains("STOPPED", StringComparison.OrdinalIgnoreCase))
+            {
+                var log = File.Exists(Path.Combine(Root, "service.log"))
+                    ? string.Join(Environment.NewLine, File.ReadLines(Path.Combine(Root, "service.log")).TakeLast(20))
+                    : "Журнал службы пока отсутствует.";
+                throw new InvalidOperationException("Служба завершила запуск с ошибкой. " + log);
+            }
+            Thread.Sleep(300);
+        }
+        throw new TimeoutException("Не удалось дождаться состояния службы: " + expected);
     }
 
     private static (int ExitCode, string Output) RunScAllowFailure(string command, params string[] arguments)
