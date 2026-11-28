@@ -359,6 +359,8 @@
                                 <Button Content="Сохранить профиль в службу" Style="{StaticResource AccentButtonStyle}" Click="ServiceInstall_Click"/>
                                 <Button Content="Запустить службу" Click="ServiceStart_Click"/>
                                 <Button Content="Остановить службу" Click="ServiceStop_Click"/>
+                                <Button Content="Перезапустить" Click="ServiceRestart_Click"/>
+                                <Button Content="Журнал службы" Click="OpenServiceLog_Click"/>
                                 <Button Content="Удалить службу" Click="ServiceUninstall_Click"/>
                                 <Button Content="Обновить статус" Click="RefreshServiceStatus_Click"/>
                             </WrapPanel>
