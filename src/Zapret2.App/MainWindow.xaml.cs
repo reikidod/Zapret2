@@ -236,9 +236,24 @@ public partial class MainWindow : Window
 
     private void EnginePicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loading || EnginePicker is null) return;
+        if (EnginePicker is null) return;
+        WinwsEngineOption.IsChecked = EnginePicker.SelectedIndex == 0;
+        Winws2EngineOption.IsChecked = EnginePicker.SelectedIndex != 0;
+        if (_loading) return;
         CommitEditor();
         UpdateEngineButtons();
+    }
+
+    private void WinwsEngineOption_Click(object sender, RoutedEventArgs e)
+    {
+        if (EnginePicker.SelectedIndex != 0)
+            EnginePicker.SelectedIndex = 0;
+    }
+
+    private void Winws2EngineOption_Click(object sender, RoutedEventArgs e)
+    {
+        if (EnginePicker.SelectedIndex != 1)
+            EnginePicker.SelectedIndex = 1;
     }
 
     private void RefreshDiagnostics()
