@@ -4,13 +4,13 @@
     <Application.Resources>
         <Color x:Key="AccentColor">#55C8F5</Color>
         <Color x:Key="AccentHoverColor">#8BDEFF</Color>
-        <Color x:Key="AppBackgroundColor">#080D16</Color>
-        <Color x:Key="SidebarColor">#0B1320</Color>
-        <Color x:Key="PanelColor">#111C2B</Color>
-        <Color x:Key="PanelRaisedColor">#17263A</Color>
-        <Color x:Key="BorderColor">#263A52</Color>
+        <Color x:Key="AppBackgroundColor">#090F19</Color>
+        <Color x:Key="SidebarColor">#0D1725</Color>
+        <Color x:Key="PanelColor">#121F30</Color>
+        <Color x:Key="PanelRaisedColor">#192A40</Color>
+        <Color x:Key="BorderColor">#2A405A</Color>
         <Color x:Key="TextColor">#F4F7FC</Color>
-        <Color x:Key="MutedColor">#9AAEC4</Color>
+        <Color x:Key="MutedColor">#A5B6C9</Color>
         <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
         <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}"/>
         <SolidColorBrush x:Key="AppBackgroundBrush" Color="{StaticResource AppBackgroundColor}"/>
@@ -45,10 +45,10 @@
             <Setter Property="Background" Value="#1B2A3D"/>
             <Setter Property="BorderBrush" Value="#30465F"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="15,10"/>
-            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="Margin" Value="4,3"/>
             <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -95,8 +95,8 @@
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="Padding" Value="15,13"/>
-            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,2"/>
             <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="Foreground" Value="#B8C8D9"/>
@@ -111,7 +111,8 @@
             <Setter Property="Background" Value="{StaticResource FieldBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="MinHeight" Value="38"/>
             <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
             <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
             <Setter Property="FontSize" Value="13"/>
@@ -178,6 +179,25 @@
             <Setter Property="BorderBrush" Value="#405A75"/>
             <Setter Property="Padding" Value="10,7"/>
             <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="CardBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        </Style>
+        <Style x:Key="EyebrowStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="CharacterSpacing" Value="90"/>
         </Style>
     </Application.Resources>
 </Application>
