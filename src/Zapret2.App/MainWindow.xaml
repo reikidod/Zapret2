@@ -230,7 +230,27 @@
                         <TextBlock Text="Название" VerticalAlignment="Center" Margin="0,0,14,0"/>
                         <TextBox x:Name="ProfileName" Grid.Column="1" TextChanged="ProfileEditor_Changed"/>
                         <TextBlock Text="Движок" Grid.Row="1" VerticalAlignment="Center" Margin="0,8,14,8"/>
-                        <ComboBox x:Name="EnginePicker" Grid.Row="1" Grid.Column="1" Margin="0,6,0,6" SelectedIndex="1" SelectionChanged="EnginePicker_SelectionChanged">
+                        <Grid Grid.Row="1" Grid.Column="1" Margin="0,6,0,6">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <RadioButton x:Name="WinwsEngineOption" GroupName="EngineChoice" Style="{StaticResource EngineChoiceStyle}"
+                                         IsChecked="False" Click="WinwsEngineOption_Click">
+                                <StackPanel>
+                                    <TextBlock Text="WINWS" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    <TextBlock Text="Классический Zapret" FontSize="11" Foreground="#D0DEEC" Margin="0,4,0,0"/>
+                                    <TextBlock Text="winws.exe · legacy-стратегии" FontSize="10" Foreground="#AFC2D6" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="Winws2EngineOption" Grid.Column="1" GroupName="EngineChoice" Style="{StaticResource EngineChoiceStyle}"
+                                         Margin="8,0,0,0" IsChecked="True" Click="Winws2EngineOption_Click">
+                                <StackPanel>
+                                    <TextBlock Text="ZAPRET2" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    <TextBlock Text="Новое поколение" FontSize="11" Foreground="#D0DEEC" Margin="0,4,0,0"/>
+                                    <TextBlock Text="winws2.exe · Lua-стратегии" FontSize="10" Foreground="#AFC2D6" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </Grid>
+                        <ComboBox x:Name="EnginePicker" Grid.Row="1" Grid.Column="1" Visibility="Collapsed"
+                                  SelectedIndex="1" SelectionChanged="EnginePicker_SelectionChanged">
                             <ComboBoxItem Content="Классический Zapret — winws.exe" Tag="winws"/>
                             <ComboBoxItem Content="Zapret2 — winws2.exe" Tag="winws2"/>
                         </ComboBox>
