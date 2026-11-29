@@ -181,6 +181,55 @@
             <Setter Property="FontSize" Value="12"/>
         </Style>
 
+
+        <Style x:Key="EngineChoiceStyle" TargetType="{x:Type RadioButton}">
+            <Setter Property="Foreground" Value="#F4F7FC"/>
+            <Setter Property="Background" Value="#14263A"/>
+            <Setter Property="BorderBrush" Value="#3A526D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="15,12"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RadioButton}">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                                <Ellipse x:Name="Indicator" Grid.Column="1" Width="15" Height="15"
+                                         Stroke="#8297AD" StrokeThickness="1.5" Fill="Transparent"
+                                         VerticalAlignment="Top" Margin="8,2,0,0"/>
+                                <Ellipse x:Name="IndicatorDot" Grid.Column="1" Width="7" Height="7"
+                                         Fill="#071522" VerticalAlignment="Top" Margin="12,6,0,0" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#1B4565"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#55C8F5"/>
+                                <Setter TargetName="Surface" Property="BorderThickness" Value="2"/>
+                                <Setter TargetName="Indicator" Property="Stroke" Value="#8BE2FF"/>
+                                <Setter TargetName="Indicator" Property="Fill" Value="#8BE2FF"/>
+                                <Setter TargetName="IndicatorDot" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#77D7FA"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="CardBorderStyle" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
