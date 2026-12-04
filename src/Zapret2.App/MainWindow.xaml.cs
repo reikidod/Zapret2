@@ -767,7 +767,7 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Выберите сохранённый отчёт blockcheck2",
+            Title = "Выберите сохранённый отчёт blockcheck / blockcheck2",
             Filter = "Отчёты blockcheck (*.txt;*.log)|*.txt;*.log|Все файлы (*.*)|*.*",
             CheckFileExists = true,
             Multiselect = false
@@ -783,8 +783,8 @@ public partial class MainWindow : Window
             if (recommendations.Count == 0)
             {
                 MessageBox.Show(
-                    "В отчёте не найдены подтверждённые рабочие стратегии winws2.\n\n" +
-                    "Убедитесь, что это полный текстовый отчёт blockcheck2, а не скриншот или обычный журнал.",
+                    "В отчёте не найдены подтверждённые рабочие стратегии для выбранного движка " + engine + ".\n\n" +
+                    "Убедитесь, что это текстовый отчёт соответствующего blockcheck, а не скриншот или обычный журнал.",
                     "Подбор стратегии", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
