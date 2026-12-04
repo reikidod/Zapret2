@@ -87,4 +87,23 @@ public sealed class BlockcheckOutputParserTests
         Assert.Null(report.ScanLevel);
         Assert.False(report.HasSummary);
     }
+
+    [Fact]
+    public void SeparatesTimeoutsErrorsAndMissingResults()
+    {
+        const string output = """
+            curl: (28) Operation timed out after 10000 milliseconds
+            ERROR: failed to initialize test environment
+            """;
+
+        var report = BlockcheckOutputParser.Parse(output);
+
+        Assert.True(report.HasTimeouts);
+        Assert.True(report.HasErrors);
+        Assert.False(report.HasUsableResults);
+        Assert.Equal(2, report.Diagnostics.Count);
+        Assert.Contains(report.Diagnostics, item => item.Kind == BlockcheckDiagnosticKind.Timeout);
+        Assert.Contains(report.Diagnostics, item => item.Kind == BlockcheckDiagnosticKind.Error);
+    }
+
 }
