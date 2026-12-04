@@ -822,6 +822,61 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        if (_runner.IsRunning)
+        {
+            MessageBox.Show("Перед обновлением остановите активный DPI-движок.", "Обновление",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        CheckUpdatesButton.IsEnabled = false;
+        UpdateStatusText.Text = "Проверка релиза и SHA-256…";
+        try
+        {
+            var package = await PortableUpdateService.CheckAndStageAsync();
+            if (!package.HasUpdates)
+            {
+                UpdateStatusText.Text = package.Message;
+                AppendLog("Проверка обновлений: " + package.Message);
+                MessageBox.Show(package.Message, "Zapret2 — обновления",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            UpdateStatusText.Text = "Обновление проверено; ожидается подтверждение.";
+            var details = new List<string>();
+            if (package.ApplicationPath is not null) details.Add("• Основное приложение");
+            if (package.ServiceHostPath is not null) details.Add("• Хост службы Windows");
+            if (MessageBox.Show(
+                "Найдены обновления:\n" + string.Join("\n", details) +
+                "\n\nФайлы проверены по SHA-256. Приложение закроется, заменит файлы и запустится снова. Настройки и профили останутся на месте. Продолжить?",
+                "Установить обновление", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                UpdateStatusText.Text = "Обновление отложено.";
+                return;
+            }
+
+            PortableUpdateService.LaunchInstaller(package);
+            AppendLog("Подготовлен переносной автоапдейтер. Приложение будет перезапущено после замены EXE.");
+            _allowClose = true;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusText.Text = "Не удалось обновить.";
+            AppendLog("Ошибка проверки/загрузки обновления: " + ex);
+            MessageBox.Show("Не удалось проверить или подготовить обновление. Текущая версия не изменена.\n\n" +
+                ex.Message, "Ошибка обновления", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            if (IsLoaded) CheckUpdatesButton.IsEnabled = true;
+        }
+    }
+
     private void Admin_Click(object sender, RoutedEventArgs e)
     {
         if (_runner.IsRunning) { MessageBox.Show("Сначала остановите DPI-движок."); return; }
