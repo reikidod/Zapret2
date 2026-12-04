@@ -363,6 +363,16 @@
                     <TextBlock Text="Настройки хранятся отдельно от portable EXE и не удаляются при обновлении программы." FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,20"/>
                     <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,16">
                         <StackPanel>
+                            <TextBlock Text="Обновление portable-версии" FontSize="14" FontWeight="SemiBold"/>
+                            <TextBlock Text="Проверяет постоянный GitHub-релиз, загружает только изменившиеся EXE и проверяет SHA-256. Движки, Lua, WinDivert и blockcheck уже встроены в приложение." TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,10"/>
+                            <WrapPanel>
+                                <Button x:Name="CheckUpdatesButton" Content="Проверить обновления" Style="{StaticResource AccentButtonStyle}" Click="CheckUpdates_Click"/>
+                                <TextBlock x:Name="UpdateStatusText" Text="Проверка выполняется вручную" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,16">
+                        <StackPanel>
                             <TextBlock Text="Папка zapret2 bundle" FontSize="14" FontWeight="SemiBold"/>
                             <TextBlock Text="Выберите распакованный комплект, содержащий winws2.exe и Lua-библиотеки." FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,10"/>
                             <DockPanel>
