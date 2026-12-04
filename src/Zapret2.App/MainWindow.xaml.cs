@@ -778,7 +778,8 @@ public partial class MainWindow : Window
         {
             var output = File.ReadAllText(dialog.FileName);
             var report = BlockcheckOutputParser.Parse(output);
-            var recommendations = StrategyRecommendationEngine.Recommend(report, "winws2", 5);
+            var engine = SelectedEngine;
+            var recommendations = StrategyRecommendationEngine.Recommend(report, engine, 10);
             if (recommendations.Count == 0)
             {
                 MessageBox.Show(
@@ -789,10 +790,14 @@ public partial class MainWindow : Window
             }
 
             var lines = recommendations.Select((item, index) =>
-                $"{index + 1}. {item.Strategy}\n   Целей с подтверждённым результатом: {item.SuccessfulTargets} · Уверенность: {item.Confidence}");
+                $"{index + 1}. {item.Strategy}\n   Подтверждено целей: {item.SuccessfulTargets}" +
+                (item.SuccessPercent >= 0 ? $" · Coverage: {item.SuccessPercent}% ({item.TestedTargets} тестов)" : " · Coverage: нет данных") +
+                $" · Уверенность: {item.Confidence}");
             var best = recommendations[0];
-            var summary = "Результаты подбора по отчёту blockcheck2:\n\n" +
-                string.Join("\n", lines) +
+            var complete = report.HasSummary && report.HasCompletionFooter;
+            var summary = $"Результаты blockcheck для {engine}:\n" +
+                (complete ? "Отчёт содержит маркеры завершения." : "Отчёт неполный: результаты предварительные, тест мог не завершиться.") +
+                "\n\n" + string.Join("\n", lines) +
                 (report.HasDnsHijackWarning ? "\n\nВнимание: отчёт содержит предупреждение о возможной подмене DNS." : "") +
                 "\n\nСоздать профиль из первого результата? Он будет добавлен, но не запущен автоматически.";
 
@@ -803,8 +808,8 @@ public partial class MainWindow : Window
             {
                 Name = _store.UniqueName("Автоподбор · " + DateTime.Now.ToString("yyyy-MM-dd HH-mm")),
                 Args = best.Strategy,
-                Note = $"Подобрано по отчёту {Path.GetFileName(dialog.FileName)}. Подтверждённых целей: {best.SuccessfulTargets}. Уверенность: {best.Confidence}. Результат зависит от сети и проверенных целей.",
-                Engine = "winws2"
+                Note = $"Подобрано по отчёту {Path.GetFileName(dialog.FileName)}. Подтверждённых целей: {best.SuccessfulTargets}. Coverage: {(best.SuccessPercent >= 0 ? best.SuccessPercent + "%" : "нет данных")}. Уверенность: {best.Confidence}. Результат зависит от сети и проверенных целей.",
+                Engine = engine
             };
             _profiles.Add(profile);
             _store.Config.Profiles = _profiles.ToList();
