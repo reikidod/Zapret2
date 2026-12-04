@@ -151,7 +151,7 @@
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top">
                             <TextBlock Text="Ваши профили" FontSize="16" FontWeight="SemiBold" Margin="4,3,0,3"/>
-                            <TextBlock Text="Плитки конфигураций для winws и winws2" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="4,3,0,12"/>
+                            <TextBlock Text="20 встроенных стратегий winws2 и пользовательские профили" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="4,3,0,12"/>
                         </StackPanel>
                         <ListBox x:Name="ProfilesList" SelectionChanged="ProfilesList_SelectionChanged"
                                  Background="Transparent" BorderThickness="0"
