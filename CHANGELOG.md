@@ -42,3 +42,11 @@
 - Обновление общих списков Flowseal с сохранением `*-user.txt` ещё не перенесено.
 - Проверка реального запуска на Windows 10/11 с установленным bundle и тесты совместимости Steam, Telegram Proxy, Valorant, Discord и YouTube ещё впереди.
 - Встроенные стратегии остаются примерами, а не универсальными рекомендациями.
+
+
+## Unreleased
+
+- Added 12 built-in Zapret2 strategy variants; the catalog now contains 20 unique profiles.
+- Improved blockcheck report ranking with explicit coverage percentages and incomplete-report warnings.
+- Added an in-app portable updater for the continuous GitHub release. Downloaded EXE files are verified against SHA-256 before replacement; user configuration remains outside the executable.
+- Added tests for catalog uniqueness, required runtime references, experimental labels, coverage ranking and missing coverage.
