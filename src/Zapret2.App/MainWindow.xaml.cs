@@ -795,8 +795,13 @@ public partial class MainWindow : Window
                 $" · Уверенность: {item.Confidence}");
             var best = recommendations[0];
             var complete = report.HasSummary && report.HasCompletionFooter;
+            var diagnostics = new List<string>();
+            if (report.HasTimeouts) diagnostics.Add("В отчёте обнаружены тайм-ауты; они не привязаны к конкретной стратегии.");
+            if (report.HasErrors) diagnostics.Add("В отчёте обнаружены ошибки выполнения; проверьте журнал blockcheck.");
+            if (!report.HasUsableResults) diagnostics.Add("Нет распознанных результатов: рейтинг не строится.");
             var summary = $"Результаты blockcheck для {engine}:\n" +
                 (complete ? "Отчёт содержит маркеры завершения." : "Отчёт неполный: результаты предварительные, тест мог не завершиться.") +
+                (diagnostics.Count > 0 ? "\n" + string.Join("\n", diagnostics) : "") +
                 "\n\n" + string.Join("\n", lines) +
                 (report.HasDnsHijackWarning ? "\n\nВнимание: отчёт содержит предупреждение о возможной подмене DNS." : "") +
                 "\n\nСоздать профиль из первого результата? Он будет добавлен, но не запущен автоматически.";
