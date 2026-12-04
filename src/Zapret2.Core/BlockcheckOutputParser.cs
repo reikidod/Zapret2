@@ -19,6 +19,14 @@ public sealed record BlockcheckFinding(
 
 public sealed record BlockcheckCoverage(int SuccessfulTargets, int TotalTargets, string Strategy);
 
+public enum BlockcheckDiagnosticKind
+{
+    Timeout,
+    Error
+}
+
+public sealed record BlockcheckDiagnostic(BlockcheckDiagnosticKind Kind, string Message);
+
 public sealed record BlockcheckReport(
     IReadOnlyList<BlockcheckFinding> Findings,
     IReadOnlyList<string> CommonStrategies,
@@ -27,7 +35,13 @@ public sealed record BlockcheckReport(
     bool HasSummary,
     bool HasCompletionFooter,
     bool HasDnsHijackWarning,
-    bool HasManualIpBlockSection);
+    bool HasManualIpBlockSection)
+{
+    public IReadOnlyList<BlockcheckDiagnostic> Diagnostics { get; init; } = [];
+    public bool HasTimeouts => Diagnostics.Any(item => item.Kind == BlockcheckDiagnosticKind.Timeout);
+    public bool HasErrors => Diagnostics.Any(item => item.Kind == BlockcheckDiagnosticKind.Error);
+    public bool HasUsableResults => Findings.Count > 0 || Coverage.Count > 0;
+}
 
 /// <summary>
 /// Parses only stable, explicit result markers emitted by the pinned upstream blockcheck scripts.
@@ -57,6 +71,7 @@ public static class BlockcheckOutputParser
             return new([], [], [], null, false, false, false, false);
 
         var findings = new List<BlockcheckFinding>();
+        var diagnostics = new List<BlockcheckDiagnostic>();
         var common = new List<string>();
         var coverage = new List<BlockcheckCoverage>();
         var section = "";
@@ -70,6 +85,12 @@ public static class BlockcheckOutputParser
         {
             var line = raw.Trim();
             if (line.Length == 0) continue;
+
+            if (Regex.IsMatch(line, @"\\b(?:timeout|timed out|operation timed out)\\b|curl:\\s*\\(28\\)",
+                    RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+                diagnostics.Add(new BlockcheckDiagnostic(BlockcheckDiagnosticKind.Timeout, line));
+            else if (Regex.IsMatch(line, @"^(?:ERROR|FATAL|error:|fatal:)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+                diagnostics.Add(new BlockcheckDiagnostic(BlockcheckDiagnosticKind.Error, line));
 
             if (line.Equals("* SUMMARY", StringComparison.OrdinalIgnoreCase))
             {
@@ -145,6 +166,9 @@ public static class BlockcheckOutputParser
             hasSummary,
             hasFooter,
             hasDnsHijackWarning,
-            hasManualIpBlockSection);
+            hasManualIpBlockSection)
+        {
+            Diagnostics = diagnostics.Distinct().ToList()
+        };
     }
 }
