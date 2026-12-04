@@ -86,7 +86,7 @@ public static class BlockcheckOutputParser
             var line = raw.Trim();
             if (line.Length == 0) continue;
 
-            if (Regex.IsMatch(line, @"\\b(?:timeout|timed out|operation timed out)\\b|curl:\\s*\\(28\\)",
+            if (Regex.IsMatch(line, @"\b(?:timeout|timed out|operation timed out)\b|curl:\s*\(28\)",
                     RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
                 diagnostics.Add(new BlockcheckDiagnostic(BlockcheckDiagnosticKind.Timeout, line));
             else if (Regex.IsMatch(line, @"^(?:ERROR|FATAL|error:|fatal:)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
