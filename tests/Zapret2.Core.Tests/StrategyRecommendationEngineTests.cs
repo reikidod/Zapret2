@@ -58,4 +58,36 @@ public sealed class StrategyRecommendationEngineTests
 
         Assert.Empty(StrategyRecommendationEngine.Recommend(report, maximumResults: 0));
     }
+
+    [Fact]
+    public void UsesExplicitCoverageBeforeRawSuccessCount()
+    {
+        const string output = """
+            !!!!! curl_test_https_tls12: working strategy found for ipv4 alpha.example : winws2 --dpi-desync=fake !!!!!
+            !!!!! curl_test_https_tls12: working strategy found for ipv4 beta.example : winws2 --dpi-desync=split !!!!!
+            * COVERAGE
+            8/10 : --dpi-desync=split
+            3/10 : --dpi-desync=fake
+            """;
+
+        var recommendations = StrategyRecommendationEngine.Recommend(BlockcheckOutputParser.Parse(output));
+
+        Assert.Equal("--dpi-desync=split", recommendations[0].Strategy);
+        Assert.Equal(10, recommendations[0].TestedTargets);
+        Assert.Equal(80, recommendations[0].SuccessPercent);
+        Assert.Equal(10, recommendations[1].TestedTargets);
+        Assert.Equal(30, recommendations[1].SuccessPercent);
+    }
+
+    [Fact]
+    public void MarksMissingCoverageAsUnavailableInsteadOfInventingPercent()
+    {
+        const string output = "!!!!! curl_test_https_tls12: working strategy found for ipv4 alpha.example : winws2 --dpi-desync=fake !!!!!";
+
+        var recommendation = Assert.Single(StrategyRecommendationEngine.Recommend(BlockcheckOutputParser.Parse(output)));
+
+        Assert.Equal(-1, recommendation.TestedTargets);
+        Assert.Equal(-1, recommendation.SuccessPercent);
+        Assert.Contains("coverage в отчёте отсутствует", recommendation.Reason);
+    }
 }
